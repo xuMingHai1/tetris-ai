@@ -36,8 +36,15 @@ final class FrozenResearchCheckout {
             "src/main/java/xyz/xuminghai/tetris/game/GameOverAnimation.java",
             GAME_WORLD,
             "src/main/java/xyz/xuminghai/tetris/view/DashboardView.java",
+            "src/main/java/xyz/xuminghai/tetris/view/GameContextView.java",
+            "src/main/java/xyz/xuminghai/tetris/view/GameView.java",
             "src/main/java/xyz/xuminghai/tetris/view/GhostLandingView.java",
-            "src/main/resources/css/dashboard.css");
+            "src/main/resources/css/dashboard.css",
+            "src/main/resources/css/game-view.css",
+            "src/main/resources/i18n/text.properties",
+            "src/main/resources/i18n/text_en.properties",
+            "src/main/resources/i18n/text_zh_CN.properties",
+            "src/main/resources/sound/music-a.mid");
     private final Path logs;
     private int sequence;
 
