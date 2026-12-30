@@ -327,7 +327,7 @@ public final class DashboardView extends BorderPane {
     }
 
     private VBox stage() {
-        GameContextView board = new GameContextView(world, boardCellSide, true);
+        GameContextView board = new GameContextView(world, boardCellSide);
         GhostLandingView ghost = new GhostLandingView(world, board,
                 objective.equals("build-shape"), reducedMotion::isSelected);
         rowShiftView = new RowShiftView(world, board, reducedMotion::isSelected);

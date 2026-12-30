@@ -648,16 +648,8 @@ public final class GameContextView extends AbstractBlockView {
         return displayColors.getOrDefault(cell.getColor(), cell.getColor());
     }
 
-    public GameContextView(GameWorld gameWorld) {
-        this(gameWorld, 25);
-    }
-
+    /** FallingPieceView draws the active piece over this settled board. */
     GameContextView(GameWorld gameWorld, int cellSide) {
-        this(gameWorld, cellSide, false);
-    }
-
-    /** The dashboard can draw the falling piece separately without moving the settled board. */
-    GameContextView(GameWorld gameWorld, int cellSide, boolean separateFallingPiece) {
         super(gameWorld.getRows(), gameWorld.getCols(), cellSide);
         gameWorld.currentCellsProperty().addListener((_, oldValue, newValue) -> {
             if (oldValue != null && newValue != null) {
@@ -672,13 +664,7 @@ public final class GameContextView extends AbstractBlockView {
                         displayColors.putIfAbsent(cell.getColor(), displayColor);
                     }
                 }
-                if (!separateFallingPiece) {
-                    for (Cell cell : newValue) {
-                        super.fillCell(cell.getRow(), cell.getCol(), displayColor(cell));
-                    }
-                }
-            }
-            else if (separateFallingPiece && oldValue != null) {
+            } else if (oldValue != null) {
                 // At lock the same published cells become settled; retain them under the overlay.
                 for (Cell cell : oldValue) {
                     super.fillCell(cell.getRow(), cell.getCol(), displayColor(cell));
