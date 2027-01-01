@@ -6,6 +6,7 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.beans.InvalidationListener;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
@@ -62,6 +63,8 @@ public final class DashboardView extends BorderPane {
     private final Label scoreGain = label("score-gain");
     private final Pane scoreFrame = new Pane(score, scoreGain);
     private final CheckBox reducedMotion = new CheckBox();
+    private final CheckBox music = new CheckBox();
+    private final CheckBox effects = new CheckBox();
     private final ScaleTransition scorePulse = new ScaleTransition(Duration.millis(220), score);
     private final FadeTransition gainFade = new FadeTransition(Duration.millis(540), scoreGain);
     private final TranslateTransition gainLift = new TranslateTransition(Duration.millis(540), scoreGain);
@@ -155,6 +158,10 @@ public final class DashboardView extends BorderPane {
         startButton.setTooltip(startTooltip);
         takeoverButton.setTooltip(takeoverTooltip);
         reducedMotion.setId("reduced-motion");
+        music.setId("background-music");
+        effects.setId("sound-effects");
+        music.setSelected(true);
+        effects.setSelected(true);
         getStyleClass().add("dashboard");
         getStylesheets().add("css/dashboard.css");
 
@@ -221,6 +228,24 @@ public final class DashboardView extends BorderPane {
     /** Makes game shortcuts immediately usable after a mouse or keyboard game-control action. */
     public void requestGameFocus() {
         boardWell.requestFocus();
+    }
+
+    public BooleanProperty reducedMotionProperty() {
+        return reducedMotion.selectedProperty();
+    }
+
+    /** Preserve saved choices when the current machine cannot initialize audio. */
+    public void disableAudioControls() {
+        music.setDisable(true);
+        effects.setDisable(true);
+    }
+
+    public BooleanProperty musicProperty() {
+        return music.selectedProperty();
+    }
+
+    public BooleanProperty effectsProperty() {
+        return effects.selectedProperty();
     }
 
     private VBox header() {
@@ -453,10 +478,10 @@ public final class DashboardView extends BorderPane {
 
         TitledPane shortcuts = new TitledPane();
         shortcuts.setExpanded(false);
-        shortcuts.setContent(new VBox(10, keys, reducedMotion));
+        shortcuts.setContent(new VBox(10, reducedMotion, music, effects, keys));
         shortcuts.getStyleClass().add("shortcuts");
         shortcuts.textProperty().bind(world.languageProperty().map(locale ->
-                locale.getLanguage().equals("zh") ? "操作与快捷键" : "Controls"));
+                locale.getLanguage().equals("zh") ? "设置与快捷键" : "Settings"));
         keys.setWrapText(true);
         reducedMotion.setOnAction(_ -> {
             if (reducedMotion.isSelected()) stopVisualEffects();
@@ -554,6 +579,8 @@ public final class DashboardView extends BorderPane {
                 ? "A / D  左右移动   ·   S  下移\n← / →  旋转   ·   Space / Esc  开始或暂停\nF2  AI 开关   ·   + / −  调整等级\nCtrl + Tab  切换语言"
                 : "A / D  Move   ·   S  Soft drop\n← / →  Rotate   ·   Space / Esc  Start or pause\nF2  Toggle AI   ·   + / −  Level\nCtrl + Tab  Language");
         reducedMotion.setText(zh ? "减少界面动效" : "Reduce UI motion");
+        music.setText(zh ? "背景音乐" : "Background music");
+        effects.setText(zh ? "游戏音效" : "Sound effects");
         takeoverTooltip.setText(zh ? "F2：切换 AI / 手动控制" : "F2: toggle AI / manual control");
         refresh();
     }

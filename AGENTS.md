@@ -25,6 +25,7 @@ GitHub 当前 default branch 是源码事实来源，不假设主分支名称固
 - `xyz.xuminghai.tetris.view`：JavaFX 展示层。负责观察状态并渲染，不应成为游戏规则的第二事实来源。
 - `xyz.xuminghai.tetris.util`：音频和版本等辅助能力。不要把业务规则沉淀为通用 util。
 - `TetrisApplication` / `GameInputBindings`：JavaFX 应用启动和顶层输入装配。保持 bootstrap 职责，不把核心游戏算法堆积到入口类。
+- 桌面偏好由 `TetrisApplication` 在普通入口加载和退出时保存，`DesktopSettings` 通过 JDK Preferences 仅保存语言、动效、背景音乐和音效。专用采集与 benchmark 保持独立，禁止读取个人配置或写入凭据。
 - `src/main/resources`：CSS、图片、音频和版本等运行资源。WAV 和图片按二进制资源处理。中英文界面文案由 `DashboardView` 维护。
 
 AI 已通过 `GameSnapshot -> TetrisAgent -> AiMove` 建立最小边界。新增搜索深度、look-ahead 或其他算法时应复用该状态/动作契约，不把 JavaFX runtime 引入搜索路径，也不提前建立通用 Agent/Plugin/DSL 框架。

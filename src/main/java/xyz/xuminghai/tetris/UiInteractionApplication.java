@@ -122,6 +122,15 @@ public final class UiInteractionApplication extends Application {
             shortcuts.setExpanded(true);
             layout();
             CheckBox motion = (CheckBox) scene.lookup("#reduced-motion");
+            CheckBox music = (CheckBox) scene.lookup("#background-music");
+            CheckBox effects = (CheckBox) scene.lookup("#sound-effects");
+            check(music.isSelected() && effects.isSelected() && !motion.isSelected(), "default settings");
+            music.fire();
+            check(!view.musicProperty().get() && view.effectsProperty().get(), "music toggles independently");
+            effects.fire();
+            music.fire();
+            check(view.musicProperty().get() && !view.effectsProperty().get(), "independent effects setting");
+            effects.fire();
             motion.requestFocus();
             press(KeyCode.SPACE);
             check(motion.isSelected() && !world.getGameActive(), "Space toggles focused checkbox only");

@@ -122,6 +122,13 @@
 .shortcuts, .creative-pane { -fx-font-size: 11px; -fx-text-fill: #6c7a8f; }
 .shortcuts > .title { -fx-background-color: #edf1f7; -fx-background-radius: 8; -fx-padding: 10; }
 .shortcuts > .content { -fx-background-color: #fcfdff; -fx-border-color: #dbe2ec; }
+.shortcuts .check-box { -fx-text-fill: #35496b; -fx-font-size: 12px; -fx-label-padding: 0 0 0 8; }
+.shortcuts .check-box > .box {
+    -fx-background-color: #ffffff; -fx-border-color: #adbfdb; -fx-border-radius: 4; -fx-background-radius: 4;
+}
+.shortcuts .check-box:selected > .box { -fx-background-color: #536fc6; -fx-border-color: #536fc6; }
+.shortcuts .check-box:selected > .box > .mark { -fx-background-color: white; }
+.shortcuts .check-box:focused > .box { -fx-effect: dropshadow(gaussian, #7997eb, 5, 0.45, 0, 0); }
 .creative-pane > .title {
     -fx-background-color: #f5f7fc; -fx-background-radius: 0 0 13 13;
     -fx-border-color: #dbe2ec; -fx-border-width: 1 0 0 0; -fx-padding: 14 19;
