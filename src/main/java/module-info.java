@@ -9,6 +9,7 @@ module xyz.xuminghai.tetris {
     requires javafx.media;
     requires java.net.http;
     requires java.desktop;
+    requires java.prefs;
     requires tools.jackson.databind;
 
     exports xyz.xuminghai.tetris to javafx.graphics;

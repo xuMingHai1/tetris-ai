@@ -654,24 +654,33 @@ public class TetrisApplication extends Application {
      */
     private static final long BOOT_TIME = System.currentTimeMillis();
 
-    private final GameWorld gameWorld = new GameWorld(AiPlanningAgentFactory.fromEnvironment());
+    private GameWorld gameWorld;
+    private GameKeyCodeAction gameKeyCodeAction;
+    private boolean audioAvailable;
+    private DashboardView gameView;
+    private DesktopSettings settings;
 
-    private final GameKeyCodeAction gameKeyCodeAction = new GameKeyCodeAction(gameWorld);
+    @Override
+    public void init() {
+        settings = DesktopSettings.load();
+        try {
+            // Initialize native media before constructing the world so a missing backend stays silent.
+            AudioManager.getBgmMediaPlayer();
+            audioAvailable = true;
+        }
+        catch (UnsatisfiedLinkError | ExceptionInInitializerError error) {
+            System.err.println("Audio unavailable. Continuing without sound: " + error);
+        }
+    }
 
     public static void main(String[] args) {
-        Thread.startVirtualThread(() -> {
-            try {
-                Class.forName(AudioManager.class.getName());
-            }
-            catch (ClassNotFoundException e) {
-                throw new RuntimeException(e);
-            }
-        });
         launch(args);
     }
 
     @Override
     public void start(Stage primaryStage) {
+        gameWorld = new GameWorld(AiPlanningAgentFactory.fromEnvironment(), audioAvailable);
+        gameKeyCodeAction = new GameKeyCodeAction(gameWorld);
         primaryStage.setTitle("Tetris");
         // 加载图标
         primaryStage.getIcons().add(new Image("img/icon.png"));
@@ -680,8 +689,20 @@ public class TetrisApplication extends Application {
         final var available = Screen.getPrimary().getVisualBounds();
         final double sceneWidth = Math.min(950, available.getWidth() - 40);
         final double sceneHeight = Math.min(850, available.getHeight() - 40);
-        final DashboardView gameView = DashboardView.fromEnvironment(
+        if (!settings.language().equals(gameWorld.languageProperty().get())) gameWorld.switchLanguage();
+        gameView = DashboardView.fromEnvironment(
                 gameWorld, getHostServices(), sceneWidth, sceneHeight);
+        gameView.reducedMotionProperty().set(settings.reducedMotion());
+        gameView.musicProperty().set(settings.music());
+        gameView.effectsProperty().set(settings.effects());
+        if (audioAvailable) {
+            AudioManager.getBgmMediaPlayer().muteProperty().bind(gameView.musicProperty().not());
+            if (!settings.effects()) AudioManager.setEffectsEnabled(false);
+            gameView.effectsProperty().addListener((_, _, enabled) -> AudioManager.setEffectsEnabled(enabled));
+        }
+        else {
+            gameView.disableAudioControls();
+        }
         primaryStage.setScene(GameInputBindings.install(new Scene(gameView,
                 sceneWidth, sceneHeight), gameWorld, gameKeyCodeAction));
         primaryStage.show();
@@ -694,6 +715,13 @@ public class TetrisApplication extends Application {
     public void stop() {
         gameKeyCodeAction.resetInput();
         gameWorld.shutdown();
+        if (gameView != null) {
+            if (audioAvailable) AudioManager.getBgmMediaPlayer().muteProperty().unbind();
+            var current = new DesktopSettings(gameWorld.languageProperty().get(),
+                    gameView.reducedMotionProperty().get(), gameView.musicProperty().get(),
+                    gameView.effectsProperty().get());
+            if (!current.equals(settings)) current.save();
+        }
     }
 
 

@@ -727,4 +727,12 @@ public final class AudioManager {
         return GAME_OVER_AUDIO_CLIP;
     }
 
+    /** Keep effects independent from music and stop any effect still playing when muted. */
+    public static void setEffectsEnabled(boolean enabled) {
+        for (AudioClip clip : new AudioClip[]{CLEAR_ROW_AUDIO_CLIP, MOVE_AUDIO_CLIP, ROTATE_AUDIO_CLIP,
+                LEVEL_UP_AUDIO_CLIP, LEVEL_DOWN_AUDIO_CLIP, GAME_OVER_AUDIO_CLIP}) {
+            if (!enabled) clip.stop();
+            clip.setVolume(enabled ? 1 : 0);
+        }
+    }
 }
