@@ -26,7 +26,7 @@ on:
       - src/main/java/xyz/xuminghai/tetris/game/**
       - src/main/java/xyz/xuminghai/tetris/view/**
       - src/main/resources/css/**
-      - scripts/analyze_ai_decision_trace.py
+      - src/test/java/xyz/xuminghai/tetris/AiDecisionSummary*.java
 
 permissions:
   contents: read
@@ -109,7 +109,7 @@ jobs:
           timeout "$((TRACE_SECONDS + 300))" ./mvnw --batch-mode --no-transfer-progress \
             -Dmain.class=xyz.xuminghai.tetris/xyz.xuminghai.tetris.DesktopAiTimingApplication \
             compile javafx:run > "$RUNNER_TEMP/ai-decision.log" 2>&1
-          python3 scripts/analyze_ai_decision_trace.py "$RUNNER_TEMP/ai-decision.log" \
+          java src/test/java/xyz/xuminghai/tetris/AiDecisionSummary.java "$RUNNER_TEMP/ai-decision.log" \
             | tee "$RUNNER_TEMP/ai-decision-summary.txt"
 
       - name: Capture compact UI with reduced motion

@@ -73,7 +73,7 @@ TETRIS_BENCHMARK_SEED=1000
 使用现有进程 timeout，第二臂只能使用 1800 秒减去第一臂已用墙钟的剩余时间；
 timeout 必须终止实际 Java 进程，不能只终止 Maven 父进程后留下子 JVM。
 不增加通用监督器。构建在采集计时前完成。
-不使用现有 `compare`（它会调用 Jev），不修改共享 workflow 或触发原 HEART/GoalWindow 采集。
+不使用现有 `compare`（它会调用 Jev），不修改共享 workflow 。
 
 ## 数据完整性与精确通过门
 
@@ -115,11 +115,9 @@ timeout 必须终止实际 Java 进程，不能只终止 Maven 父进程后留�
 用人工构造数据验证精确 10% 边界、单局回归、500 截断保护、双臂饱和、零基数、平局和坏输入。
 功能回归补充 lookahead 无候选/已知 preview 不可落等必要语义，复用生产事实；
 不得为了测试跑完整正式 20×500 样本。
-README / AGENTS / 架构不因本设计改变运行时职责而修改；研究索引增加独立导航，避免误接旧 HEART 研究。
 
 只有 PASS 才进入显式可选桌面模式实现，复用 `AiDecisionExecutor` 的 generation、snapshot 与重力 fallback。
 不改默认策略和已验收教练。桌面阶段另验证切换、人工抢占、暂停/关闭、deadline/fallback、教练回归，
 经最终 Review/CI 后交付 Windows 包供用户验收。headless 开发样本通过不证明普遍收益或 Windows 实时保证。
 
-原 #140 / GoalWindow / #95 / #96、reserved、新 population、provider、冻结协议/guard、默认替换、通用 safety
-均不在本设计内；保留旧研究 PR #264，不续建 Linux 研究监督器。
+新样本、外部模型调用、默认策略替换与通用安全规则变更均不在本设计内。

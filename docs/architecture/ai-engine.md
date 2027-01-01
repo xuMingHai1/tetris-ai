@@ -109,7 +109,7 @@ Required-cell coverage alone is not completion. `cleanCompletion` is true only w
 
 The fixed target and persistent settled board carry multi-turn progress without a second mutable objective-state store. Runtime BUILD_SHAPE remains a greedy one-turn planner. Per-game telemetry records best visual error, maximum required coverage with zero forbidden occupancy, and minimum forbidden occupancy at full required coverage.
 
-Feasibility search, clean-witness audits and recovery diagnostics are evaluation-only. They reuse production resulting boards and action-native reachability; a bounded search miss is inconclusive after pruning. Completed experiments, fixed protocols, observed results and rejected adoption paths are maintained in the [research index](../research/README.md) and [detailed record](../research/ai-experiment-history.md). These observations do not redefine runtime safety or establish desktop timing guarantees.
+Feasibility search, clean-witness audits and recovery diagnostics are evaluation-only. They reuse production resulting boards and action-native reachability; a bounded search miss is inconclusive after pruning. These observations do not redefine runtime safety or establish desktop timing guarantees.
 
 The target is occupancy-only. Existing `GameSnapshot`/resulting-board state does not preserve settled-piece colors, so BUILD_SHAPE must not infer color from tetromino type or UI rendering. Color-aware targets require an explicit future state-model change.
 
@@ -139,7 +139,7 @@ AiPlan
 
 The objective layer remains separate from provider integration. Non-survival objectives are currently supported only by the local `action` runtime. Jev objective integration should consume deterministic objective facts later rather than moving legality or objective simulation into the provider prompt.
 
-Completed preview-rescue protocols and their evidence are indexed in [AI experiments](../research/README.md). PREVIEW_ONLY uses the production opt-in planner described below; STRICT remains benchmark-only.
+PREVIEW_ONLY uses the production opt-in planner described below; STRICT remains benchmark-only.
 
 ## Runtime integration
 
