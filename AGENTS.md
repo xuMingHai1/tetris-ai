@@ -2,7 +2,7 @@
 
 ## Project Mission
 
-本仓库当前是基于 Java 27 + JavaFX 27 的桌面俄罗斯方块项目。现有实现先保证游戏规则、状态和 UI 行为稳定；后续引入 AI 能力时，应建立清晰的游戏状态/决策边界，而不是把搜索、评估或自动控制逻辑直接耦合到 JavaFX View。
+本仓库以 Java 27 + JavaFX 27 桌面俄罗斯方块为主线，优先维护手动游戏、本地 AI 教练与自动玩。AI 通过快照和动作计划与游戏交互，离线基准只用于验证。
 
 项目使用 Java Module System，模块名为 `xyz.xuminghai.tetris`。
 
@@ -45,10 +45,6 @@ AI 已通过 `GameSnapshot -> TetrisAgent -> AiMove` 建立最小边界。新增
 
 Windows 对应使用 `mvnw.cmd`。
 
-Linux 的 `GoalWindowPreflightTest` 还需要 Git/Python 3：从当前提交建立独立干净 checkout，
-嵌套执行 Wrapper `clean test-compile` 后运行普通 JVM verify-only，不执行游戏。
-浅 checkout 缺少原协议 base 时只 fetch 固定 public commit；非 Linux 跳过该进程监督测试。
-
 不要依赖开发机全局 Maven 版本；CI 和文档应优先使用 Wrapper。
 
 ## Development and Review Rules
@@ -84,7 +80,7 @@ Linux 的 `GoalWindowPreflightTest` 还需要 Git/Python 3：从当前提交建�
 - `BUILD_SHAPE` 必须基于生产 `resultingBoard` 的 post-row-clear occupancy 评分，不能维护第二套棋盘或伪造 settled-piece color。REQUIRED / FORBIDDEN / SUPPORT_ALLOWED 必须分开；clean completion 要求 REQUIRED 全命中且 FORBIDDEN 全空。当前 fixed HEART 单步 greedy 不代表颜色目标、自定义图案或 Jev 指令创作。
 - 常规 BUILD_SHAPE 保留 heuristic top-5 与 SURVIVAL top-1 风险 baseline；所有非 baseline creative 候选必须通过相对 top-1 的 `ObjectiveSafetyBudget`。`ObjectiveRiskController` 只从 SURVIVAL top-1 结果选择风险档，不能由 objective candidate 反向调整 budget。STRICT / CONSERVATIVE / BALANCED 都保持 `additional holes == 0`，RISKY 仅用于 benchmark；DANGER 停止 creative deviation。
 - creative safety policy 必须与 SURVIVAL/TUCK_HUNTER 通用 safety boundary 分开评估。不得从 feasibility beam search 复制 runtime planner、直接扩大 runtime reachable envelope、盲目增加 lookahead 深度、微调被否决的 continuation-count 比例，或凭 warning persistence / rank cap / aggregate 净收益直接采用 recovery policy。机会缺失或超出 budget 时回退 SURVIVAL。
-- [研究索引](docs/research/README.md) 与 [详细记录](docs/research/ai-experiment-history.md) 保存已完成实验及否决证据。观测 extrema、hole 分类、continuation horizon、AUC 和 headless latency 不是 runtime 阈值或桌面保证。eventual baseline game result 仅作 evaluation label；候选 discriminator 必须冻结语义再做 fresh out-of-sample 验证，runtime adoption 同时通过 construction improvement 与 survival regression gate。
+- 观测 extrema、hole 分类、continuation horizon、AUC 和 headless latency 不是 runtime 阈值或桌面保证。eventual baseline game result 仅作 evaluation label；候选 discriminator 必须冻结语义再做 fresh out-of-sample 验证，runtime adoption 同时通过 construction improvement 与 survival regression gate。
 - Jev 必须通过 `TETRIS_AI_AGENT=jev` 或 `TETRIS_AI_AGENT=jev-action` 显式启用，`TYPESAFE_API_KEY` 仅作为凭据，不得因为 key 存在就自动开启远程调用；secret 不写入仓库、不输出到日志。远程 Choice 只能接收 deterministic reachability 之后的本地 heuristic shortlist（当前最多 5 个）；shortlist 复用 `HeuristicTetrisAgent` 的既有评分，不复制第二套权重。
 - TypeSafe 当前没有 Java SDK，Java 集成使用 JDK `HttpClient` 调用官方 System One HTTP API；JSON 使用 Jackson 3，不手写 JSON parser。
 - Benchmark 默认必须完全本地且 deterministic；真实 Jev benchmark 只能显式选择并使用环境变量 secret，CI 默认不得调用外部模型或消耗 provider quota。
@@ -113,15 +109,12 @@ UI 采集还保存移动／落地中途、暂停（若未结束）、手动与�
 
 运行时 preview rescue 仅作为 `TETRIS_AI_AGENT=action`、`TETRIS_AI_OBJECTIVE=build-shape`、`TETRIS_AI_PREVIEW_RESCUE=true` 三条件同时成立的显式 opt-in；默认行为不变。PREVIEW_ONLY benchmark 必须调用同一个生产 planner，并共用 SURVIVAL 候选排序与 preview 可达性事实；STRICT 仍是独立的 frozen-warning benchmark arm。异步结果的 snapshot/generation 与重力前 fallback 继续由 `AiDecisionExecutor` / `GameWorld` 负责；headless 延迟不等同桌面实时保证。
 
-`.github/workflows/ai-benchmark.yml` 是手动/reusable benchmark 命令、参数校验和 artifact 收集的唯一维护位置；`.github/workflows/ai-benchmark-pr.yml` 是自动选择顺序与固定协议的事实来源。每个 revision 最多选一个 deterministic benchmark，新 push 取消旧 run；自动路径只接受以当前 default branch 为目标的 same-repository PR，不调用 Jev、不读取 provider secret。PR shape-feasibility 保持 viability depth 4 / beam 32 / greedy depth 24，深校准走手动 workflow。feasibility depth/beam 必须独立于 gameplay piece limit。保留各模式的逐 decision / game / witness / audit / recovery CSV artifact，不提交生成结果；target-aware counterfactual 必须显式标记。实验导航见 [研究索引](docs/research/README.md)。固定 HEART 阶段的 [验收协议](docs/research/heart-acceptance-v1.md) / [数值](docs/research/heart-acceptance-v1.json) 先于采集提交；自动 `heart-baseline` 在采集前 fetch 协议的 `production_base_sha`，拒绝除 `ai/benchmark` 测量层外的生产源码、资源与构建输入差异，并保存校验 SHA 证据；测量入口、runner、协议、解析器及共享 workflow 变更均选择此路径。它仅运行开发/校准 80 局并验证数据完整性，不以新候选的目标判定旧 baseline 失败。独立 validation 必须等设计与候选冻结、前置任务被接受，不得让 seed/最终结果进入在线策略。Jev 手动 workflow（含 compare）必须显式确认外部调用成本并存在 repository secret，单次最多 200 个潜在 decision。
-
-GoalWindow 的 `scripts/*goal_window*.py`（包括对应测试）、test-only `GoalWindow*.java` 和固定 config 选择 `heart-terminal-paired`，专属与共享/其他路径混合时也只选此模式。仅共享测量/workflow/HEART 协议改动仍选择原 `heart-baseline`。两条路径在原生产 guard 前执行 HEART 与 GoalWindow 两套 Python 测试，任一失败即停止。
-`heart-terminal-paired` 在 PR 和默认手动调用中仅执行完整 driver 的 clean-build/普通 JVM verify-only，不启动 warmup/population。最终整体 revision 的独立 Review、适用 CI 和冻结前置全部满足后，才可在当前 default branch 手动显式设置 `goal_window_collect=true`，固定 `games=80/max_pieces=1000/seed=20000`，由单直接 JVM 执行2700秒上限的双臂 session。失败不重试/不切 seed；checkout 外的完整目录（包括 INCOMPLETE/失败前缀、raw、manifest、环境、bundle、两份 envelope、原 baseline 与 prototype report）由 always artifact 保存。预检或原型门通过均不提供 runtime 权限。
+`.github/workflows/ai-benchmark.yml` 是手动/reusable benchmark 命令、参数校验和 artifact 收集的唯一维护位置；`.github/workflows/ai-benchmark-pr.yml` 是自动选择顺序与固定协议的事实来源。每个 revision 最多选一个 deterministic benchmark，新 push 取消旧 run；自动路径只接受以当前 default branch 为目标的 same-repository PR，不调用 Jev、不读取 provider secret。PR shape-feasibility 保持 viability depth 4 / beam 32 / greedy depth 24，深校准走手动 workflow。feasibility depth/beam 必须独立于 gameplay piece limit。保留各模式的逐 decision / game / witness / audit / recovery CSV artifact，不提交生成结果；target-aware counterfactual 必须显式标记。共享测量和 benchmark workflow 变更纳入 compare-shape-guard 选择，以覆盖实际 BUILD_SHAPE 对局与统计。Jev 手动 workflow（含 compare）必须显式确认外部调用成本并存在 repository secret，单次最多 200 个潜在 decision。
 
 由于仓库是 public repository：
 - 自动 PR 工作流继续只接受同仓库 PR；迁移 runner 不扩大外部 fork PR 的执行范围。
 - 保留 workflow 中对同仓库 PR 的限制，除非安全模型被明确重新设计。
-- `ubuntu-24.04` 托管镜像提供 Docker（Gitleaks / OSV）、Python 3 和基本 Unix 工具；每个 job 使用独立临时环境，不依赖前一个 job 的本地文件。
+- `ubuntu-24.04` 托管镜像提供 Docker（Gitleaks / OSV）、jq 和基本 Unix 工具；每个 job 使用独立临时环境，不依赖前一个 job 的本地文件。
 - Java 由 `actions/setup-java` 安装；Maven 使用仓库 Wrapper。
 
 ## Source Code Comments

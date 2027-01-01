@@ -392,21 +392,7 @@ jobs:
 
       - name: Verify SBOM
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          path = Path("target/bom.json")
-          if not path.exists():
-              raise SystemExit("Missing target/bom.json")
-
-          bom = json.loads(path.read_text())
-          components = bom.get("components", [])
-          if not components:
-              raise SystemExit("SBOM contains no dependency components")
-
-          print(f"Verified {len(components)} dependency components.")
-          PY
+          jq -er '.components | select(type == "array" and length > 0) | "Verified \(length) dependency components."' target/bom.json
 
       - name: Scan dependencies with OSV
         run: |
