@@ -98,7 +98,7 @@
 
 ## 与当前源码的差异及接入位置
 
-以下对应核对基线，不承诺未来源码接口保持不变。
+下表保留设计时的核对基线。现有桌面入口使用 `DashboardView`，旧 `GameView` 及其专用资源已移除。
 
 | 设计项目 | 当前事实 | 开发交接要求 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@
 | 快捷键 | A/D 移动、S 下落、←/→ 双向旋转、Space 开始/暂停、F2 切换 AI | 预览中的方向键移动、↑旋转、Space 硬降只是建议，不能直接替换。首轮保留既有键位并更新显示；重映射需单独确认 |
 | 暂停 | `startOrPauseGame` 会取消 pending AI | 演示暂停动画不等于生产请求可恢复；继续需遵循有效 snapshot / generation 规则 |
 
-入口参考：`src/main/java/xyz/xuminghai/tetris/TetrisApplication.java`、`view/`、`game/GameWorld.java`、`ai/AiPlanningAgentFactory.java`、`ai/ShapeTarget.java`，样式与文案位于 `src/main/resources/css/`、`src/main/resources/i18n/`。
+入口参考：`src/main/java/xyz/xuminghai/tetris/TetrisApplication.java`、`view/`、`game/GameWorld.java`、`ai/AiPlanningAgentFactory.java`、`ai/ShapeTarget.java`，现行样式位于 `src/main/resources/css/dashboard.css`，中英文文案由 `DashboardView` 维护。
 
 ## 建议实施顺序与验收
 
